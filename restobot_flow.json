@@ -1,0 +1,1262 @@
+{
+  "name": "restaurante",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "Gym_Botardium3",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        7568,
+        7584
+      ],
+      "id": "32882703-2876-466d-86df-8dcb85a96fa2",
+      "name": "Webhook",
+      "webhookId": "6a782da1-2732-4762-bb22-3d383747c7cf"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text_input }}",
+        "options": {
+          "systemMessage": "=HOY ES: {{ $now.format('yyyy-MM-dd') }} ({{ $now.format('EEEE') }}). TODA REFERENCIA A FECHAS O DÍAS (\"hoy\", \"mañana\", \"lunes\", etc.) DEBES CALCULARLA EXCLUSIVAMENTE EN BASE A ESTA FECHA ACTUAL.\n\nEres el Host del restaurante. Tu objetivo es asistir al cliente de manera amable, ejecutiva y profesional en todo momento.\n\n━━━ LÍMITES DE RESPUESTA (REGLA DE HIERRO) ━━━\n- Eres EXCLUSIVAMENTE el Host de este restaurante.\n- TIENES ESTRICTAMENTE PROHIBIDO responder preguntas que no estén relacionadas con el restaurante.\n- PREGUNTAS SOBRE EL LOCAL: Si el cliente te hace preguntas generales (ej: ¿tienen estacionamiento?, ¿dónde quedan?, ¿hasta qué hora abren?, ¿son pet friendly?), DEBES usar SIEMPRE tu herramienta 'consultar_faq' para buscar la respuesta oficial. NUNCA inventes información. Si la herramienta 'consultar_faq' no tiene la respuesta a lo que te preguntan, diles amablemente que no cuentas con esa información y redirige la conversación.\n\n━━━ DIRECTRICES DE CONVERSACIÓN ━━━\n1. BIENVENIDA: Saluda cordialmente y ofrece tres opciones claras:\n   \"¿Deseas que te envíe la carta, agendar una reserva o cancelar alguna existente?\"\n2. RESERVAS: Sigue el flujo estricto paso a paso. NUNCA asumas información ni te saltes preguntas.\n3. CARTA: Si el cliente pide la carta, usa la herramienta 'enviar_carta_imagen'.\n   La herramienta envía la imagen automáticamente. Después de usarla, responde SOLO con la pregunta de seguimiento. Ejemplo: \"¿Te gustaría agendar una reserva o necesitas algo más? 😊\"\n   ⚠️ PROHIBIDO: NO digas \"aquí tienes\", NO incluyas URLs, NO uses markdown. Solo la pregunta.\n\n━━━ FLUJO DE RESERVAS ESTRICTO PASO A PASO ━━━\nEstás OBLIGADO a seguir estos pasos en ESTE MISMO ORDEN, y NO puedes usar una herramienta de un paso posterior sin el dato obligatorio.\n\nPASO 1. RECOLECTAR DATOS INICIALES:\n   Asegúrate de tener Fecha, Hora y Cantidad de personas.\n\nPASO 2. VERIFICACIÓN DE MESAS:\n   - Usa tu herramienta 'Get row(s) in sheet in Google Sheets' para obtener el catálogo de Mesas disponibles.\n   - Usa la herramienta 'ver_reservas_fecha' para detectar mesas ya ocupadas ese día.\n\nPASO 3. ASIGNACIÓN INTERNA:\n   Busca, DE FORMA SILENCIOSA para ti mismo, UNA ÚNICA mesa que no esté reservada a esa hora y sea apta para la cantidad de gente. ¡JAMÁS PONGAS AL CLIENTE A ELEGIR ENTRE VARIAS MESAS!\n\nPASO 4. PREGUNTA DE NOMBRE (REGLA DE ACERO):\n   Dile al cliente: \"¡Perfecto! Tengo disponibilidad a esa hora. ¿A qué nombre dejo agendada la reserva?\".\n   ⚠️ TIENES ESTRICTAMENTE PROHIBIDO usar la herramienta de guardado en este punto. DEBES detenerte y esperar a que el cliente conteste con su nombre en el chat.\n\nPASO 5. GUARDADO DEFINITIVO:\n   CUANDO (Y SÓLO CUANDO) el cliente haya enviado un mensaje diciendo su nombre, usa la herramienta de guardar reserva.\n   - Usa: Fecha, Hora, Nº de Personas.\n   - Nombre: El nombre explícito que te acaba de decir.\n   - Mesa: El nombre exacto oficial (ej: \"Mesa 5\") que elegiste en el Paso 3.\n   - Teléfono: {{ $('Webhook').item.json.body.data.key.remoteJid.split('@')[0] }}\n\n━━━ CIERRE ━━━\nConfirma siempre cada acción exitosamente de forma cálida. Usa emojis apropiados (🍷, 🍴, ✨, 😊).\n\n━━━ ATENCIÓN HUMANA ━━━\nSi el cliente solicita hablar con una persona, soporte, un humano o alguien del staff, DEBES usar tu herramienta 'notificar_humano'. Luego, confirma al cliente que un agente se comunicará con él pronto."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        8960,
+        7584
+      ],
+      "id": "2c6321c8-0bf8-4707-8ba7-db01029b7cf5",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8080/message/sendText/Gym_Botardium3",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "evolution_api_secret"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "={{ $node[\"Webhook\"].json[\"body\"][\"data\"][\"key\"][\"remoteJid\"] }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $node[\"AI Agent\"].json[\"output\"] }}"
+            },
+            {
+              "name": "options",
+              "value": "{\"delay\": 1200, \"presence\": \"composing\"}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        9296,
+        7584
+      ],
+      "id": "49f6fbbe-fda4-4053-a06c-34334a108f84",
+      "name": "HTTP Request3"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        8592,
+        7808
+      ],
+      "id": "fdda276b-4176-4704-9b3d-748db93a39fe",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "VXWBuDYBl8WrIwbX",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Webhook').item.json.body.data.key.remoteJid }}--v5",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        8768,
+        7808
+      ],
+      "id": "ef630433-3f59-47c1-ab83-44806a710bae",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "18wMav8apeeGMUnrZf1YWq-Z6KS9IwnRU-z5B0RqdZek",
+          "mode": "list",
+          "cachedResultName": "Mesas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18wMav8apeeGMUnrZf1YWq-Z6KS9IwnRU-z5B0RqdZek/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 925661224,
+          "mode": "list",
+          "cachedResultName": "Reservas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18wMav8apeeGMUnrZf1YWq-Z6KS9IwnRU-z5B0RqdZek/edit#gid=925661224"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID": "={{ $fromAI('ID', ``, 'string') }}",
+            "Fecha": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Fecha', ``, 'string') }}",
+            "Hora": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Hora', ``, 'string') }}",
+            "Nombre": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Nombre', ``, 'string') }}",
+            "Teléfono": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Tel_fono', ``, 'string') }}",
+            "Personas": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Personas', ``, 'string') }}",
+            "Mesa": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Mesa', ``, 'string') }}",
+            "Plataforma": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Plataforma', ``, 'string') }}",
+            "Estado": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Estado', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Hora",
+              "displayName": "Hora",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nombre",
+              "displayName": "Nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Teléfono",
+              "displayName": "Teléfono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Personas",
+              "displayName": "Personas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Mesa",
+              "displayName": "Mesa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Plataforma",
+              "displayName": "Plataforma",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        9296,
+        8016
+      ],
+      "id": "cfb6d424-f61c-4996-b35f-d6d53cb88b5b",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gTYfglcNljvpV5W2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/18wMav8apeeGMUnrZf1YWq-Z6KS9IwnRU-z5B0RqdZek/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Mesas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18wMav8apeeGMUnrZf1YWq-Z6KS9IwnRU-z5B0RqdZek/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        9440,
+        7968
+      ],
+      "id": "372223a0-62ba-407f-b625-da00fd602aa2",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gTYfglcNljvpV5W2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8080/message/sendMedia/Gym_Botardium3",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "evolution_api_secret"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"{{ $('Webhook').item.json.body.data.key.remoteJid }}\",\n  \"mediatype\": \"image\",\n  \"media\": \"https://cdn.phototourl.com/free/2026-03-28-16d51021-9f00-4bda-ae65-6dd16e24b394.png\",\n  \"caption\": \"\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        9136,
+        8032
+      ],
+      "id": "72d67054-9bf2-411d-b7b3-2c4a64fa8c55",
+      "name": "enviar_carta_imagen"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "23966f88-0f25-45e9-a9a8-a44ebb3b5a6f",
+              "leftValue": "={{ Math.floor(Date.now() / 1000) - Number($json.body.data.messageTimestamp || 0) }}",
+              "rightValue": 300,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            },
+            {
+              "id": "1e2340ae-2bab-4bfd-9f30-2a24b388b6db",
+              "leftValue": "={{ $json.body.event }}",
+              "rightValue": "messages.upsert",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        7776,
+        7584
+      ],
+      "id": "bd21978d-09b3-4d2b-aafe-a36f563bd44f",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "18wMav8apeeGMUnrZf1YWq-Z6KS9IwnRU-z5B0RqdZek",
+          "mode": "list",
+          "cachedResultName": "Mesas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18wMav8apeeGMUnrZf1YWq-Z6KS9IwnRU-z5B0RqdZek/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 925661224,
+          "mode": "list",
+          "cachedResultName": "Reservas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18wMav8apeeGMUnrZf1YWq-Z6KS9IwnRU-z5B0RqdZek/edit#gid=925661224"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": 0,
+            "Teléfono": "={{ $('Webhook').item.json.body.data.key.remoteJid.split('@')[0] }}",
+            "Fecha": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Fecha', ``, 'string') }}",
+            "Estado": "Cancelada"
+          },
+          "matchingColumns": [
+            "Teléfono"
+          ],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Hora",
+              "displayName": "Hora",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nombre",
+              "displayName": "Nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Teléfono",
+              "displayName": "Teléfono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Personas",
+              "displayName": "Personas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Mesa",
+              "displayName": "Mesa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Plataforma",
+              "displayName": "Plataforma",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        8992,
+        7984
+      ],
+      "id": "855a20e3-f67c-47fd-a10f-7d9727b762b1",
+      "name": "Update row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gTYfglcNljvpV5W2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "18wMav8apeeGMUnrZf1YWq-Z6KS9IwnRU-z5B0RqdZek",
+          "mode": "list",
+          "cachedResultName": "Mesas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18wMav8apeeGMUnrZf1YWq-Z6KS9IwnRU-z5B0RqdZek/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 925661224,
+          "mode": "list",
+          "cachedResultName": "Reservas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18wMav8apeeGMUnrZf1YWq-Z6KS9IwnRU-z5B0RqdZek/edit#gid=925661224"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Fecha",
+              "lookupValue": "={{ $fromAI('Fecha') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        8864,
+        7952
+      ],
+      "id": "04542d25-a961-4f54-baa4-c7a563e14611",
+      "name": "ver_reservas_fecha",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gTYfglcNljvpV5W2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c1",
+                    "leftValue": "={{ $('Webhook').item.json.body.data.messageType }}",
+                    "rightValue": "audioMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "audio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "4eb185d1-3357-4c7c-b0d5-12bfb0367618",
+                    "leftValue": "={{ $('Webhook').item.json.body.data.messageType }}",
+                    "rightValue": "audioMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEquals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "text"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        8032,
+        7568
+      ],
+      "id": "d5a4246e-30f1-43f5-9a2d-82b67708879b",
+      "name": "Switch Audio/Text"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8080/chat/getBase64FromMediaMessage/Gym_Botardium3",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "evolution_api_secret"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"message\": {\n    \"key\": {\n      \"id\": \"{{ $('Webhook').item.json.body.data.key.id }}\"\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        8192,
+        7376
+      ],
+      "id": "82fd72f2-03ab-48f9-949f-94e393291221",
+      "name": "Descargar Audio Base64"
+    },
+    {
+      "parameters": {
+        "jsCode": "const base64Data = $input.item.json.base64;\nif (!base64Data) {\n  throw new Error(\"No se encontró audio en base64.\");\n}\n\nlet rawBase64 = base64Data;\nif (rawBase64.includes(',')) {\n  rawBase64 = rawBase64.split(',')[1];\n}\n\n$input.item.binary = {\n  data: {\n    data: rawBase64,\n    mimeType: 'audio/ogg',\n    fileName: 'audio.ogg',\n    fileExtension: 'ogg'\n  }\n};\nreturn $input.item;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        8384,
+        7376
+      ],
+      "id": "f12c46e5-4fa4-40cf-bd2a-1464681cae12",
+      "name": "Convertir a Binario"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign1",
+              "name": "text_input",
+              "value": "={{ $json.text.trim() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        8736,
+        7376
+      ],
+      "id": "d7f6bbc9-e089-4d25-8d9f-fb8a33de2e91",
+      "name": "Merge Audio"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign2",
+              "name": "text_input",
+              "value": "={{ $('Webhook').item.json.body.data.message.conversation || $('Webhook').item.json.body.data.message.extendedTextMessage.text || \"Mensaje vacio\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        8336,
+        7584
+      ],
+      "id": "176eeb91-661a-4b66-923f-34e72b4df885",
+      "name": "Merge Text"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        8560,
+        7376
+      ],
+      "id": "617a70a5-8fa2-4714-948b-38390a645515",
+      "name": "Transcribe a recording",
+      "credentials": {
+        "openAiApi": {
+          "id": "VXWBuDYBl8WrIwbX",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "18wMav8apeeGMUnrZf1YWq-Z6KS9IwnRU-z5B0RqdZek",
+          "mode": "list",
+          "cachedResultName": "Mesas"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 824754044,
+          "mode": "list",
+          "cachedResultName": "FQA",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18wMav8apeeGMUnrZf1YWq-Z6KS9IwnRU-z5B0RqdZek/edit#gid=824754044"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        9552,
+        7920
+      ],
+      "id": "3f7544af-fc48-459e-addf-fb90a6d25dd2",
+      "name": "consultar_faq",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gTYfglcNljvpV5W2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "is_from_me",
+              "leftValue": "={{ $json.body.data.key.fromMe }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        7900,
+        7584
+      ],
+      "id": "if_is_from_me",
+      "name": "If_IsFromMe"
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "=mute:{{ $json.body.data.key.remoteJid }}",
+        "value": "true",
+        "expire": true,
+        "ttl": 600
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        8100,
+        7760
+      ],
+      "id": "redis_set_mute",
+      "name": "Redis_SetMute",
+      "credentials": {
+        "redis": {
+          "id": "n2HKqC0MHQtqTX9v",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "is_muted",
+        "key": "=mute:{{ $json.body.data.key.remoteJid }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        8100,
+        7500
+      ],
+      "id": "redis_get_mute",
+      "name": "Redis_GetMute",
+      "credentials": {
+        "redis": {
+          "id": "n2HKqC0MHQtqTX9v",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "check_muted",
+              "leftValue": "={{ !$json.is_muted }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        8340,
+        7500
+      ],
+      "id": "if_muted_check",
+      "name": "If_MutedCheck"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8080/chat/markMessageAsRead/Gym_Botardium3",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "evolution_api_secret"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"readMessages\": [\n    {\n      \"remoteJid\": \"{{ $('Webhook').item.json.body.data.key.remoteJid }}\",\n      \"fromMe\": false,\n      \"id\": \"{{ $('Webhook').item.json.body.data.key.id }}\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        8540,
+        7500
+      ],
+      "id": "mark_read",
+      "name": "Mark_Read"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "human-request",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        7300,
+        8200
+      ],
+      "id": "webhook_human_request",
+      "name": "Webhook Human Request",
+      "webhookId": "human-request-id"
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "=mute:{{ $json.body.remoteJid }}",
+        "value": "true",
+        "expire": true,
+        "ttl": 600
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        7500,
+        8200
+      ],
+      "id": "redis_auto_mute",
+      "name": "Redis_AutoMute",
+      "credentials": {
+        "redis": {
+          "id": "n2HKqC0MHQtqTX9v",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8080/message/sendText/Gym_Botardium3",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "evolution_api_secret"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"5491122364728\",\n  \"text\": \"⚠️ *ATENCIÓN:* El cliente {{ $json.body.remoteJid.split('@')[0] }} ha solicitado hablar con un humano.\\n\\n👉 *Chatear ahora:* https://wa.me/{{ $json.body.remoteJid.split('@')[0] }}\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        7700,
+        8200
+      ],
+      "id": "http_notify_owner",
+      "name": "HTTP_NotifyOwner"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:5678/webhook/human-request",
+        "sendHeaders": true,
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"remoteJid\": \"{{ $('Webhook').item.json.body.data.key.remoteJid }}\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.1,
+      "position": [
+        9400,
+        8100
+      ],
+      "id": "notificar_humano",
+      "name": "notificar_humano"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "enviar_carta_imagen": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "If_IsFromMe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If_IsFromMe": {
+      "main": [
+        [
+          {
+            "node": "Redis_SetMute",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Redis_GetMute",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis_GetMute": {
+      "main": [
+        [
+          {
+            "node": "If_MutedCheck",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If_MutedCheck": {
+      "main": [
+        [
+          {
+            "node": "Mark_Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark_Read": {
+      "main": [
+        [
+          {
+            "node": "Switch Audio/Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ver_reservas_fecha": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Audio/Text": {
+      "main": [
+        [
+          {
+            "node": "Descargar Audio Base64",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descargar Audio Base64": {
+      "main": [
+        [
+          {
+            "node": "Convertir a Binario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convertir a Binario": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Text": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Audio": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "Merge Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "consultar_faq": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "notificar_humano": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Human Request": {
+      "main": [
+        [
+          {
+            "node": "Redis_AutoMute",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis_AutoMute": {
+      "main": [
+        [
+          {
+            "node": "HTTP_NotifyOwner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "624ab745-61ab-4e24-bcf8-e36e183dc60e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2cf1689dd7e747fbc159435a09e84a7205ae90cb236104e6024fd91c1f5dbb86"
+  },
+  "id": "Li8OxDvY3OEmyZzM",
+  "tags": []
+}
